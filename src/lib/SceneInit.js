@@ -74,7 +74,15 @@ export default class SceneInit {
 
     this.followPosition = new THREE.Vector3();
 
-    this.renderer.domElement.addEventListener('click', (event) => this.onPointerClick(event, setStopOrbitRotation), false);
+    // Selección por clic (solo si no se arrastró para girar la cámara).
+    this.pickables = [];
+    this.pickMap = new Map();
+    this.onSelect = null;
+    this.renderer.domElement.addEventListener('pointerdown', (event) => {
+      this.pointerStart = { x: event.clientX, y: event.clientY };
+    });
+    this.renderer.domElement.addEventListener('click', (event) => this.onPointerClick(event), false);
+    this.renderer.domElement.addEventListener('pointermove', (event) => this.onPointerHover(event));
 
     // Ajustar al contenedor (ventana o modal de vista previa).
     this.onWindowResize = this.onWindowResize.bind(this);
@@ -92,15 +100,19 @@ export default class SceneInit {
     this.onWindowResize();
   }
 
-  /** Centra un planeta y la cámara pasa a seguirlo. */
-  selectPlanet(planetName) {
-    const object = this.systemMap?.['planets']?.['planet_' + planetName];
-    if (!object) return;
-    this.INTERSECTED = object;
+  /** Registra un objeto que se puede seleccionar con clic. */
+  addPickable(mesh, payload) {
+    this.pickables.push(mesh);
+    this.pickMap.set(mesh.uuid, payload);
+  }
 
-    const position = this.planetPosition(object.mesh);
-    const radius = Number(object.config?.radius) || 5;
-    const distance = Math.max(radius * 6, 8);
+  /** Centra un cuerpo (planeta, luna, estrella) y la cámara pasa a seguirlo. */
+  focus(mesh, radius = 5) {
+    if (!mesh) return;
+    this.INTERSECTED = { mesh };
+    mesh.updateWorldMatrix(true, false);
+    const position = this.planetPosition(mesh);
+    const distance = Math.max(radius * 6, 6);
 
     // Mantiene el ángulo desde el que se miraba, a la nueva distancia.
     const direction = this.camera.position.clone().sub(this.controls.target).normalize();
@@ -122,12 +134,31 @@ export default class SceneInit {
     this.controls.update();
   }
 
-  onPointerClick(event) {
+  pick(event) {
     // Coordenadas relativas al canvas (no a la ventana).
     const rect = this.renderer.domElement.getBoundingClientRect();
     this.pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
     this.pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
     this.rayCaster.setFromCamera(this.pointer, this.camera);
+    const hit = this.rayCaster.intersectObjects(this.pickables, false).find((h) => this.isVisible(h.object));
+    return hit ? this.pickMap.get(hit.object.uuid) : null;
+  }
+
+  isVisible(object) {
+    for (let o = object; o; o = o.parent) if (!o.visible) return false;
+    return true;
+  }
+
+  onPointerClick(event) {
+    const start = this.pointerStart;
+    if (start && Math.hypot(event.clientX - start.x, event.clientY - start.y) > 5) return;
+    const payload = this.pick(event);
+    if (payload) this.onSelect?.(payload);
+  }
+
+  onPointerHover(event) {
+    if (event.buttons) return;
+    this.renderer.domElement.style.cursor = this.pick(event) ? 'pointer' : '';
   }
 
   planetPosition(planetMesh) {

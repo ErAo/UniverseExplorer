@@ -7,6 +7,7 @@ import * as Icon from 'react-feather';
 import toast from 'react-hot-toast';
 import SolarSystem from '../components/SolarSystem';
 import { BodyCard, Field, Group, TexturePicker } from '../components/admin/EditorFields';
+import DescriptionEditor from '../components/admin/DescriptionEditor';
 import { api, describeError } from '../lib/api';
 import { getIn, newLayer, newMoon, newPlanet, newRing, newStar, newSystem, setIn, stripMeta, withNames } from '../lib/systemTemplates';
 
@@ -132,8 +133,26 @@ export default function SolarSystemLayout({ model }) {
 	const num = (path, label, props = {}) => <Field label={label} value={getIn(system, path)} onChange={(v) => update(path, v)} error={err(path)} {...props} />;
 	const text = (path, label, props = {}) => <Field type='text' label={label} value={getIn(system, path)} onChange={(v) => update(path, v)} error={err(path)} {...props} />;
 	const texture = (path) => <TexturePicker value={getIn(system, [...path, 'texture'])} onChange={(v) => update([...path, 'texture'], v)} error={err([...path, 'texture'])} />;
+	// Errores de la descripción relativos al bloque: { '': general, '2.text': … }
+	const descriptionErrors = (path) => {
+		const prefix = [...path, 'description'].join('.');
+		const out = {};
+		for (const [key, message] of Object.entries(errors)) {
+			if (key === prefix) out[''] = message;
+			else if (key.startsWith(prefix + '.')) out[key.slice(prefix.length + 1)] = message;
+		}
+		return out;
+	};
 	const description = (path) => (
-		<Field type='textarea' wide label='Descripción' hint='Opcional' value={getIn(system, [...path, 'description'])} onChange={(v) => update([...path, 'description'], v)} error={err([...path, 'description'])} />
+		<DescriptionEditor
+			value={getIn(system, [...path, 'description'])}
+			onChange={(v) => {
+				setSystem((s) => setIn(s, [...path, 'description'], v));
+				const prefix = [...path, 'description'].join('.');
+				setErrors((e) => Object.fromEntries(Object.entries(e).filter(([k]) => k !== prefix && !k.startsWith(prefix + '.'))));
+			}}
+			errors={descriptionErrors(path)}
+		/>
 	);
 
 	const status = saving ? 'Guardando…' : dirty ? (id ? 'Cambios sin guardar' : 'Sin guardar todavía') : 'Todo guardado';
@@ -278,6 +297,7 @@ export default function SolarSystemLayout({ model }) {
 												{num([...lp, 'radius'], 'Radio', { hint: 'Un poco mayor que el del planeta' })}
 												{num([...lp, 'opacity'], 'Opacidad', { hint: 'De 0 (invisible) a 1', step: 0.05, max: 1 })}
 												{num([...lp, 'rotation_speed'], 'Velocidad de rotación', { hint: 'Multiplicador' })}
+												{description(lp)}
 											</div>
 										</BodyCard>
 									);
@@ -302,6 +322,7 @@ export default function SolarSystemLayout({ model }) {
 												{num([...rp, 'segments'], 'Segmentos', { hint: 'Más segmentos, borde más suave', step: 1, min: 3 })}
 												{num([...rp, 'inside_radius'], 'Radio interior')}
 												{num([...rp, 'outside_radius'], 'Radio exterior')}
+												{description(rp)}
 											</div>
 										</BodyCard>
 									);

@@ -845,6 +845,416 @@
 	}
 }
 
+// ---------- Editor de descripción por bloques ----------
+.ue-blocks {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	gap: 0.2rem;
+	padding: 1.2rem 1.4rem 1rem;
+	border: 1px solid var(--ue-border-strong);
+	border-radius: 10px;
+	background: var(--ue-bg);
+
+	&.has-error {
+		border-color: var(--ue-danger);
+	}
+	&__empty {
+		display: flex;
+		flex-direction: column;
+		gap: 0.8rem;
+		padding: 0.4rem 0;
+	}
+}
+
+.ue-block {
+	position: relative;
+	padding: 0.6rem 0.8rem;
+	margin: 0 -0.8rem;
+	border: 1px solid transparent;
+	border-radius: 8px;
+	transition: border-color 0.15s;
+
+	&:hover {
+		border-color: var(--ue-border);
+	}
+	&:focus-within {
+		border-color: rgba(252, 163, 17, 0.45);
+	}
+	&.has-error {
+		border-color: rgba(248, 113, 113, 0.6);
+	}
+
+	// Barra de herramientas del bloque: aparece al pasar o al editar
+	&__toolbar {
+		position: absolute;
+		top: -1.6rem;
+		right: 0.8rem;
+		z-index: 5;
+		display: flex;
+		align-items: center;
+		gap: 0.2rem;
+		padding: 0.2rem;
+		background: var(--ue-surface-2);
+		border: 1px solid var(--ue-border-strong);
+		border-radius: 8px;
+		box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+		opacity: 0;
+		pointer-events: none;
+		transition: opacity 0.12s;
+	}
+	&:hover > &__toolbar,
+	&:focus-within > &__toolbar {
+		opacity: 1;
+		pointer-events: auto;
+	}
+	// Mientras se edita un bloque, solo se ve su barra.
+	.ue-blocks:focus-within &:not(:focus-within):hover > &__toolbar {
+		opacity: 0;
+		pointer-events: none;
+	}
+	&__type {
+		display: grid;
+		place-items: center;
+		width: 26px;
+		color: var(--ue-accent);
+	}
+	&__convert {
+		height: 26px;
+		padding: 0 0.4rem;
+		border: 0;
+		border-radius: 6px;
+		background: transparent;
+		color: var(--ue-text);
+		font: inherit;
+		font-size: 1.2rem;
+		cursor: pointer;
+
+		option {
+			background: var(--ue-surface-2);
+		}
+	}
+	.ue-admin &__tool {
+		display: inline-grid;
+		place-items: center;
+		min-width: 26px;
+		height: 26px;
+		padding: 0 0.4rem;
+		border: 0;
+		border-radius: 6px;
+		background: transparent;
+		color: var(--ue-muted);
+		font-size: 1.2rem;
+		font-weight: 600;
+		cursor: pointer;
+
+		&:hover:not(:disabled) {
+			background: var(--ue-surface);
+			color: var(--ue-text);
+		}
+		&:disabled {
+			opacity: 0.3;
+			cursor: default;
+		}
+		&--danger:hover:not(:disabled) {
+			color: var(--ue-danger);
+		}
+	}
+
+	&__text,
+	&__cite,
+	&__list input {
+		display: block;
+		width: 100%;
+		padding: 0;
+		border: 0;
+		background: transparent;
+		color: var(--ue-text);
+		font: inherit;
+		line-height: 1.6;
+		resize: none;
+		overflow: hidden;
+
+		&:focus {
+			outline: none;
+		}
+		&::placeholder {
+			color: var(--ue-muted);
+			opacity: 0.6;
+		}
+	}
+	&__heading {
+		font-weight: 600;
+		line-height: 1.3;
+
+		&--2 {
+			font-size: 1.9rem;
+		}
+		&--3 {
+			font-size: 1.6rem;
+		}
+	}
+	&__quote {
+		margin: 0;
+		padding-left: 1.2rem;
+		border-left: 3px solid var(--ue-accent);
+		font-style: italic;
+	}
+	&__cite {
+		margin-top: 0.4rem;
+		font-style: normal;
+		font-size: 1.25rem;
+		color: var(--ue-muted);
+	}
+	&__list {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+
+		li {
+			display: flex;
+			align-items: baseline;
+			gap: 0.8rem;
+		}
+	}
+	&__marker {
+		flex: none;
+		min-width: 1.6rem;
+		color: var(--ue-accent);
+		text-align: right;
+	}
+	&__slash {
+		position: relative;
+
+		.ue-block-menu {
+			position: absolute;
+			top: 100%;
+			left: 0;
+			z-index: 10;
+		}
+	}
+}
+
+.ue-block-menu {
+	display: flex;
+	flex-direction: column;
+	min-width: 180px;
+	padding: 0.4rem;
+	background: var(--ue-surface-2);
+	border: 1px solid var(--ue-border-strong);
+	border-radius: 8px;
+	box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+
+	.ue-admin & button {
+		display: flex;
+		align-items: center;
+		gap: 0.8rem;
+		padding: 0.7rem 1rem;
+		border: 0;
+		border-radius: 6px;
+		background: transparent;
+		text-align: left;
+		cursor: pointer;
+
+		svg {
+			color: var(--ue-accent);
+		}
+		&:hover,
+		&:focus-visible {
+			background: var(--ue-surface);
+		}
+	}
+
+	&--inline {
+		flex-direction: row;
+		flex-wrap: wrap;
+		gap: 0.4rem;
+		min-width: 0;
+		padding: 0;
+		background: none;
+		border: 0;
+		box-shadow: none;
+
+		.ue-admin & button {
+			border: 1px solid var(--ue-border-strong);
+			padding: 0.5rem 1rem;
+		}
+	}
+}
+
+// Insertador "+" entre bloques
+.ue-inserter {
+	position: absolute;
+	top: -1.1rem;
+	left: 50%;
+	z-index: 6;
+	transform: translateX(-50%);
+	opacity: 0;
+	transition: opacity 0.12s;
+
+	.ue-block:hover > &,
+	&.is-open {
+		opacity: 1;
+	}
+
+	.ue-admin &__btn {
+		display: inline-grid;
+		place-items: center;
+		width: 22px;
+		height: 22px;
+		padding: 0;
+		border: 0;
+		border-radius: 50%;
+		background: var(--ue-accent);
+		color: var(--ue-accent-ink);
+		cursor: pointer;
+	}
+	.ue-block-menu {
+		position: absolute;
+		top: 100%;
+		left: 50%;
+		transform: translateX(-50%);
+		margin-top: 0.4rem;
+	}
+
+	&--end {
+		position: relative;
+		top: auto;
+		left: auto;
+		transform: none;
+		opacity: 1;
+		margin-top: 0.4rem;
+
+		.ue-admin & .ue-inserter__btn {
+			display: inline-flex;
+			gap: 0.6rem;
+			width: auto;
+			height: auto;
+			padding: 0.5rem 1rem;
+			border: 1px dashed var(--ue-border-strong);
+			border-radius: 8px;
+			background: transparent;
+			color: var(--ue-muted);
+
+			&:hover {
+				color: var(--ue-text);
+				border-color: var(--ue-accent);
+			}
+		}
+		.ue-block-menu {
+			left: 0;
+			transform: none;
+		}
+	}
+}
+
+.ue-block-image {
+	margin: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 0.6rem;
+
+	img {
+		max-width: 100%;
+		max-height: 320px;
+		object-fit: contain;
+		align-self: flex-start;
+		border-radius: 8px;
+	}
+	input {
+		width: 100%;
+		padding: 0.4rem 0;
+		border: 0;
+		border-bottom: 1px solid var(--ue-border);
+		background: transparent;
+		color: var(--ue-text);
+		font: inherit;
+		font-size: 1.3rem;
+
+		&:focus {
+			outline: none;
+			border-color: var(--ue-accent);
+		}
+	}
+	&__alt {
+		color: var(--ue-muted) !important;
+		font-size: 1.2rem !important;
+	}
+
+	&__empty {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.8rem;
+		padding: 1.6rem;
+		border: 1px dashed var(--ue-border-strong);
+		border-radius: 8px;
+		text-align: center;
+		color: var(--ue-muted);
+
+		> svg {
+			color: var(--ue-accent);
+		}
+		small {
+			font-size: 1.15rem;
+		}
+	}
+	&__actions {
+		display: flex;
+		align-items: center;
+		gap: 0.8rem;
+		flex-wrap: wrap;
+		justify-content: center;
+
+		input {
+			min-width: 220px;
+			padding: 0.6rem 1rem;
+			border: 1px solid var(--ue-border-strong);
+			border-radius: 8px;
+			background: var(--ue-surface);
+			color: var(--ue-text);
+			font: inherit;
+			font-size: 1.3rem;
+		}
+	}
+}
+
+// Los bloques escriben "en línea": sin la caja de los campos normales.
+.ue-field .ue-blocks {
+	.ue-block__text,
+	.ue-block__cite,
+	.ue-block__list input {
+		min-height: 0;
+		padding: 0;
+		border: 0;
+		border-radius: 0;
+		background: transparent;
+		box-shadow: none;
+		font-family: inherit;
+		font-size: 1.45rem;
+		line-height: 1.6;
+
+		&:hover,
+		&:focus {
+			border: 0;
+			box-shadow: none;
+		}
+	}
+	.ue-block__cite {
+		font-size: 1.25rem;
+	}
+	.ue-block__text.ue-block__heading--2 {
+		font-size: 1.9rem;
+		font-weight: 600;
+		line-height: 1.3;
+	}
+	.ue-block__text.ue-block__heading--3 {
+		font-size: 1.6rem;
+		font-weight: 600;
+		line-height: 1.3;
+	}
+}
+
 // Vista previa 3D a pantalla completa
 .ue-preview {
 	position: fixed;

@@ -14,7 +14,7 @@ export const TEXTURES = [
 
 export const MAX_UPLOAD_BYTES = 2 * 1024 * 1024;
 
-export const newStar = () => ({ name: '', display_name: 'Nueva estrella', radius: 30, texture: '/sun.jpg', speed: 1, description: '' });
+export const newStar = () => ({ name: '', display_name: 'Nueva estrella', radius: 30, texture: '/sun.jpg', speed: 1, description: [] });
 
 // 3.ª ley de Kepler: el periodo crece con la distancia^1,5 (la Tierra del ejemplo: 200 → 365,25 días).
 export const keplerYear = (distance) => Math.round(365.25 * Math.pow(Math.max(Number(distance) || 1, 1) / 200, 1.5) * 100) / 100;
@@ -31,7 +31,7 @@ export const newPlanet = (planets = []) => {
 	rotation_speed: 0.01,
 	year: keplerYear(distance),
 	day: 24,
-	description: '',
+	description: [],
 	layers: [],
 	moons: [],
 	rings: [],
@@ -48,7 +48,7 @@ export const newMoon = (planet) => ({
 	texture: '/mercury.png',
 	year: 30,
 	day: 24,
-	description: '',
+	description: [],
 });
 
 export const newLayer = (planet) => ({
@@ -58,7 +58,7 @@ export const newLayer = (planet) => ({
 	opacity: 0.3,
 	texture: '/earth_clouds.jpg',
 	rotation_speed: 0.01,
-	description: '',
+	description: [],
 });
 
 export const newRing = (planet) => ({
@@ -67,7 +67,7 @@ export const newRing = (planet) => ({
 	inside_radius: (Number(planet.radius) || 5) * 1.4,
 	outside_radius: (Number(planet.radius) || 5) * 2.2,
 	segments: 64,
-	description: '',
+	description: [],
 });
 
 export const newSystem = () => ({ ...structuredClone(exampleSystem), name: '', display_name: 'Mi sistema solar' });
