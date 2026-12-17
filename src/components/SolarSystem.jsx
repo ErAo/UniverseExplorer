@@ -2,7 +2,9 @@
 
 import SceneInit from '../lib/SceneInit';
 import { useEffect, useRef, useState } from 'react';
+import * as THREE from 'three';
 import Orbit from '../lib/Orbit';
+import animateSystem from '../lib/animateSystem';
 
 export default function SolarSystem({ solarSystemDB, cta = () => { } }) {
 	const canvasElement = useRef(null);
@@ -19,64 +21,8 @@ export default function SolarSystem({ solarSystemDB, cta = () => { } }) {
 			const { stars, planets } = LocalSolarSystem;
 			setPlanets([...planets]);
 			const initScene = async () => {
-				const setStopOrbitRotation = (value) => (stopOrbitRotation = value);
-
-				const getOrbSpeed = (year) => {
-					return ((2 * Math.PI) / year);
-				}
-
-				const getPlanetRotationSpeed = (day) => {
-					return (2 * Math.PI / day);
-				}
-
-				function animateRotation(object, delay = 1) {
-					const base = 0.1;
-					delay = !isNaN(delay) ? delay : 1;
-					const { day } = object.config;
-					const speed = getPlanetRotationSpeed(day) * (base * delay);
-					object.mesh.rotation.y += speed;
-					return speed;
-				}
-
-				function animateOrbitRotation(object, delay = 1) {
-					const base = 0.1;
-					delay = !isNaN(delay) ? delay : 1;
-					const { year } = object.config;
-					const speed = getOrbSpeed(year) * (base * delay);
-					object.orbit.rotation.y += speed;
-					return speed;
-				}
-
-				function generateRotation(systemMap, sphereType) {
-					for (let key in systemMap[sphereType]) {
-						const object = systemMap[sphereType][key];
-						if (sphereType != 'layers') {
-							animateOrbitRotation(object, object.config.orbit_speed);
-							animateRotation(object, object.config.rotation_speed);
-						} else {
-							animateRotation({
-								config: {
-									distance: systemMap.config.distance,
-									day: systemMap.config.day
-								},
-								mesh: object.mesh
-							}, object.config.rotation_speed);
-						}
-
-
-						if (object.layers) {
-							generateRotation(object, 'layers')
-						}
-						if (object.moons) {
-							generateRotation(object, 'moons')
-						}
-					}
-				}
-
-
-
 				let newScene = new SceneInit();
-				newScene.initScene(setStopOrbitRotation, canvasElement.current);
+				newScene.initScene(() => {}, canvasElement.current);
 				newScene.animate();
 
 				setThreeScene(newScene);
@@ -92,9 +38,6 @@ export default function SolarSystem({ solarSystemDB, cta = () => { } }) {
 				const orbit = new Orbit({
 					config: configOrbit,
 					scene: newScene.scene,
-					camera: newScene.camera,
-					controls: newScene.controls,
-					renderer: newScene.renderer
 				});
 
 				const { mesh, orbit: orbit_system, systemMap } = orbit.getMesh();
@@ -103,12 +46,11 @@ export default function SolarSystem({ solarSystemDB, cta = () => { } }) {
 				newScene.scene.add(orbit_system);
 				newScene.systemMap = systemMap
 
-				let stopOrbitRotation = false;
-
+				const clock = new THREE.Clock();
 				const animate = () => {
-					mesh.rotation.y += 2 * Math.PI / (1 * 60 * 60);
-					generateRotation(systemMap, 'planets')
-
+					if (newScene.disposed) return;
+					// Máx. 0,1 s por paso: al volver a una pestaña oculta no "salta".
+					animateSystem(systemMap, stars[0], Math.min(clock.getDelta(), 0.1));
 					requestAnimationFrame(animate);
 				};
 				animate();

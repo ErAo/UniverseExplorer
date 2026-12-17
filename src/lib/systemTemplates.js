@@ -16,21 +16,27 @@ export const MAX_UPLOAD_BYTES = 2 * 1024 * 1024;
 
 export const newStar = () => ({ name: '', display_name: 'Nueva estrella', radius: 30, texture: '/sun.jpg', speed: 1, description: '' });
 
-export const newPlanet = (planets = []) => ({
+// 3.ª ley de Kepler: el periodo crece con la distancia^1,5 (la Tierra del ejemplo: 200 → 365,25 días).
+export const keplerYear = (distance) => Math.round(365.25 * Math.pow(Math.max(Number(distance) || 1, 1) / 200, 1.5) * 100) / 100;
+
+export const newPlanet = (planets = []) => {
+	const distance = Math.max(0, ...planets.map((p) => Number(p.distance) || 0)) + 80;
+	return {
 	name: '',
 	display_name: `Planeta ${planets.length + 1}`,
 	radius: 5,
 	texture: '/mars.jpeg',
-	distance: Math.max(0, ...planets.map((p) => Number(p.distance) || 0)) + 80,
+	distance,
 	orbit_speed: 0.1,
 	rotation_speed: 0.01,
-	year: 365,
+	year: keplerYear(distance),
 	day: 24,
 	description: '',
 	layers: [],
 	moons: [],
 	rings: [],
-});
+	};
+};
 
 export const newMoon = (planet) => ({
 	name: '',
@@ -38,7 +44,7 @@ export const newMoon = (planet) => ({
 	radius: 1,
 	distance: (Number(planet.radius) || 5) * 4,
 	orbit_speed: 0.01,
-	rotation_speed: 0.1,
+	rotation_speed: 0.01,
 	texture: '/mercury.png',
 	year: 30,
 	day: 24,
