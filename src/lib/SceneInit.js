@@ -125,12 +125,24 @@ export default class SceneInit {
     this.controls.update();
   }
 
+  /**
+   * Ajusta la vista general al tamaño del sistema: `extent` es la distancia
+   * del centro al borde del cuerpo más lejano.
+   */
+  setOverview(extent) {
+    const r = Math.max(200, Number(extent) || 0);
+    this.overview = new THREE.Vector3(0, r * 0.34, r * 0.82);
+    this.controls.maxDistance = Math.max(3000, r * 4);
+    if (!this.INTERSECTED) this.resetView();
+  }
+
   /** Vuelve a la vista general del sistema. */
   resetView() {
     this.INTERSECTED = null;
     this.controls.minDistance = 2;
     this.controls.target.set(0, 0, 0);
-    this.camera.position.set(0, 60, 220);
+    if (this.overview) this.camera.position.copy(this.overview);
+    else this.camera.position.set(0, 60, 220);
     this.controls.update();
   }
 

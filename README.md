@@ -29,7 +29,7 @@ Además:
 - Contraseñas con `password_hash` (bcrypt). Los hashes de bcryptjs son compatibles, así que usuarios importados de Mongo conservan su contraseña.
 - Validación del sistema en el servidor (números, nombres, texturas: rutas del sitio o imágenes `data:` de hasta ~2 MB).
 - Límite de intentos de login por IP, ids públicos aleatorios (no secuenciales) y solo el dueño puede editar o borrar.
-- Se puede explorar un sistema de ejemplo sin registrarse (`/model/`).
+- Se puede explorar un sistema de ejemplo sin registrarse (`/model/`): el sistema inventado «Áurea», con 8 planetas, 14 lunas, anillos, capas de nubes y descripciones. Sus texturas son procedurales y se regeneran con `node scripts/textures/serve.mjs` (también aparecen en el selector de texturas del editor).
 - Visor interactivo: clic en una estrella, planeta o luna (en la escena o en la barra inferior) abre un panel con sus datos, su descripción, sus lunas (que se pueden enfocar como planetas) y sus capas y anillos, que se pueden ocultar.
 - Descripciones por bloques al estilo Gutenberg (párrafo, título, lista, cita e imagen) para estrellas, planetas, lunas, capas y anillos, validadas en la API. El texto plano antiguo se convierte en un párrafo.
 - Panel de administración rediseñado: listado con miniaturas y acciones (editar, ver, copiar enlace, eliminar), y un editor propio en lugar del formulario genérico de `@rjsf` (secciones plegables, selector de texturas, errores en cada campo, aviso de cambios sin guardar y Ctrl + S).

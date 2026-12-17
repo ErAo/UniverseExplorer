@@ -10,6 +10,22 @@ export const TEXTURES = [
 	{ src: '/earth.jpeg', label: 'Tierra (noche)' },
 	{ src: '/mars.jpeg', label: 'Marte' },
 	{ src: '/earth_clouds.jpg', label: 'Nubes' },
+	// Texturas procedurales (scripts/textures)
+	{ src: '/textures/ignis.jpg', label: 'Lava' },
+	{ src: '/textures/velia.jpg', label: 'Nubes ácidas' },
+	{ src: '/textures/thalassa.jpg', label: 'Océano' },
+	{ src: '/textures/rubra.jpg', label: 'Desierto rojo' },
+	{ src: '/textures/titanor.jpg', label: 'Gigante gaseoso' },
+	{ src: '/textures/celestine.jpg', label: 'Gigante dorado' },
+	{ src: '/textures/boreas.jpg', label: 'Gigante de hielo' },
+	{ src: '/textures/nyx.jpg', label: 'Planeta enano' },
+	{ src: '/textures/haze.jpg', label: 'Bruma' },
+	{ src: '/textures/moon_grey.jpg', label: 'Luna gris' },
+	{ src: '/textures/moon_ice.jpg', label: 'Luna helada' },
+	{ src: '/textures/moon_sulfur.jpg', label: 'Luna volcánica' },
+	{ src: '/textures/moon_dark.jpg', label: 'Luna oscura' },
+	{ src: '/textures/moon_rust.jpg', label: 'Luna rojiza' },
+	{ src: '/textures/moon_jade.jpg', label: 'Luna jade' },
 ];
 
 export const MAX_UPLOAD_BYTES = 2 * 1024 * 1024;

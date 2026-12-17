@@ -4,7 +4,7 @@ import { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import SolarSystem from '../../components/SolarSystem';
-import exampleSystem from '../../mocks/solar_system.json';
+import exampleSystem from '../../mocks/demo_system.json';
 import { api } from '../../lib/api';
 
 // Vista pública de un sistema: /model/?id=... (sin id muestra el sistema de ejemplo,

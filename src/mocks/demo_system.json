@@ -1,0 +1,623 @@
+{
+	"name": "sistema_aurea",
+	"display_name": "Sistema Áurea",
+	"stars": [
+		{
+			"name": "aurea",
+			"display_name": "Áurea",
+			"radius": 34,
+			"texture": "/sun.jpg",
+			"speed": 1,
+			"description": [
+				{
+					"type": "heading",
+					"text": "Una estrella joven",
+					"level": 3
+				},
+				{
+					"type": "paragraph",
+					"text": "Áurea es una enana amarilla algo más caliente que el Sol. Alrededor de ella giran ocho planetas: cuatro rocosos cerca, dos gigantes gaseosos, un gigante de hielo y un planeta enano en el borde."
+				},
+				{
+					"type": "paragraph",
+					"text": "Este es un sistema inventado para la demo: haz clic en cualquier planeta o luna para explorarlo."
+				}
+			]
+		}
+	],
+	"planets": [
+		{
+			"name": "ignis",
+			"display_name": "Ignis",
+			"radius": 3.2,
+			"texture": "/textures/ignis.jpg",
+			"distance": 70,
+			"orbit_speed": 0.0722,
+			"rotation_speed": 0.1167,
+			"year": 52,
+			"day": 1400,
+			"description": [
+				{
+					"type": "paragraph",
+					"text": "El planeta más cercano a Áurea. Su corteza de basalto se agrieta constantemente y deja ver ríos de lava que brillan incluso en la cara nocturna."
+				},
+				{
+					"type": "list",
+					"ordered": false,
+					"items": [
+						"Temperatura media: 640 °C",
+						"Un día dura casi 60 días terrestres",
+						"Sin atmósfera que retenga el calor"
+					]
+				}
+			],
+			"layers": [],
+			"moons": [],
+			"rings": []
+		},
+		{
+			"name": "velia",
+			"display_name": "Velia",
+			"radius": 5,
+			"texture": "/textures/velia.jpg",
+			"distance": 108,
+			"orbit_speed": 0.1417,
+			"rotation_speed": 0.1238,
+			"year": 170,
+			"day": 2600,
+			"description": [
+				{
+					"type": "paragraph",
+					"text": "Un mundo amarillento envuelto en nubes de ácido sulfúrico. Desde la superficie el cielo nunca se ve: solo una neblina dorada que corre a enorme velocidad."
+				},
+				{
+					"type": "paragraph",
+					"text": "Gira tan despacio que su atmósfera da la vuelta al planeta muchas veces antes que el propio suelo. Oculta la capa de bruma para ver la superficie."
+				}
+			],
+			"layers": [
+				{
+					"name": "bruma",
+					"display_name": "Bruma de ácido",
+					"radius": 5.3,
+					"opacity": 0.55,
+					"texture": "/textures/haze.jpg",
+					"rotation_speed": 1.7332,
+					"description": [
+						{
+							"type": "paragraph",
+							"text": "Nubes de ácido sulfúrico que superrotan: dan una vuelta completa en unos pocos días, mientras el planeta tarda meses."
+						}
+					]
+				}
+			],
+			"moons": [],
+			"rings": []
+		},
+		{
+			"name": "thalassa",
+			"display_name": "Thalassa",
+			"radius": 6.5,
+			"texture": "/textures/thalassa.jpg",
+			"distance": 155,
+			"orbit_speed": 0.1771,
+			"rotation_speed": 0.0073,
+			"year": 340,
+			"day": 22,
+			"description": [
+				{
+					"type": "heading",
+					"text": "El planeta océano",
+					"level": 3
+				},
+				{
+					"type": "paragraph",
+					"text": "Más del 85 % de Thalassa está cubierto de agua. Los archipiélagos verdes y los casquetes polares la hacen el candidato favorito para buscar vida en el sistema."
+				},
+				{
+					"type": "list",
+					"ordered": false,
+					"items": [
+						"Dos lunas: Nerea y Coral",
+						"Día de 22 horas",
+						"Mareas de hasta 30 metros cuando las lunas se alinean"
+					]
+				},
+				{
+					"type": "quote",
+					"text": "Desde la órbita parece una gota de tinta azul con salpicaduras de jade.",
+					"cite": "Diario de la sonda Halcón III"
+				}
+			],
+			"layers": [
+				{
+					"name": "nubes",
+					"display_name": "Nubes",
+					"radius": 6.75,
+					"opacity": 0.35,
+					"texture": "/earth_clouds.jpg",
+					"rotation_speed": 0.0102,
+					"description": [
+						{
+							"type": "paragraph",
+							"text": "Una capa de nubes de vapor de agua que gira algo más rápido que la superficie."
+						}
+					]
+				}
+			],
+			"moons": [
+				{
+					"name": "nerea",
+					"display_name": "Nerea",
+					"radius": 1.3,
+					"distance": 12,
+					"orbit_speed": 0.025,
+					"rotation_speed": 0.036,
+					"day": 216,
+					"year": 9,
+					"texture": "/textures/moon_ice.jpg",
+					"description": [
+						{
+							"type": "paragraph",
+							"text": "Luna helada con grietas rojizas: bajo el hielo podría haber un océano salado."
+						}
+					]
+				},
+				{
+					"name": "coral",
+					"display_name": "Coral",
+					"radius": 0.8,
+					"distance": 20,
+					"orbit_speed": 0.0318,
+					"rotation_speed": 0.0672,
+					"day": 504,
+					"year": 21,
+					"texture": "/textures/moon_jade.jpg",
+					"description": [
+						{
+							"type": "paragraph",
+							"text": "Pequeña y de tono verde jade por los minerales de cobre de su superficie."
+						}
+					]
+				}
+			],
+			"rings": []
+		},
+		{
+			"name": "rubra",
+			"display_name": "Rubra",
+			"radius": 4.2,
+			"texture": "/textures/rubra.jpg",
+			"distance": 205,
+			"orbit_speed": 0.2259,
+			"rotation_speed": 0.0079,
+			"year": 610,
+			"day": 26,
+			"description": [
+				{
+					"type": "paragraph",
+					"text": "Un desierto rojo de cañones profundos y tormentas de polvo que duran meses. Sus polos guardan hielo de agua y dióxido de carbono."
+				},
+				{
+					"type": "list",
+					"ordered": false,
+					"items": [
+						"Cañón principal: 4.000 km de largo",
+						"Dos lunas diminutas y oscuras, probablemente asteroides capturados"
+					]
+				}
+			],
+			"layers": [],
+			"moons": [
+				{
+					"name": "fobia",
+					"display_name": "Fobia",
+					"radius": 0.6,
+					"distance": 7,
+					"orbit_speed": 0.0022,
+					"rotation_speed": 0.0044,
+					"day": 8,
+					"year": 0.4,
+					"texture": "/textures/moon_rust.jpg",
+					"description": [
+						{
+							"type": "paragraph",
+							"text": "La luna más rápida del sistema: da una vuelta a Rubra en menos de 10 horas."
+						}
+					]
+				},
+				{
+					"name": "deimara",
+					"display_name": "Deimara",
+					"radius": 0.5,
+					"distance": 12,
+					"orbit_speed": 0.0036,
+					"rotation_speed": 0.0125,
+					"day": 30,
+					"year": 1.3,
+					"texture": "/textures/moon_dark.jpg",
+					"description": [
+						{
+							"type": "paragraph",
+							"text": "Una roca oscura y llena de cráteres, apenas más grande que una montaña."
+						}
+					]
+				}
+			],
+			"rings": []
+		},
+		{
+			"name": "titanor",
+			"display_name": "Titanor",
+			"radius": 17,
+			"texture": "/textures/titanor.jpg",
+			"distance": 300,
+			"orbit_speed": 0.5,
+			"rotation_speed": 0.0082,
+			"year": 2100,
+			"day": 9.8,
+			"description": [
+				{
+					"type": "heading",
+					"text": "El gigante de las tormentas",
+					"level": 3
+				},
+				{
+					"type": "paragraph",
+					"text": "El planeta más grande de Áurea. Sus bandas de nubes se mueven en sentidos opuestos y en el hemisferio sur arrastra una tormenta ovalada más grande que Thalassa."
+				},
+				{
+					"type": "list",
+					"ordered": false,
+					"items": [
+						"Cuatro lunas principales",
+						"Rotación de menos de 10 horas: el día más corto del sistema",
+						"Un anillo tenue de polvo"
+					]
+				}
+			],
+			"layers": [],
+			"moons": [
+				{
+					"name": "brasa",
+					"display_name": "Brasa",
+					"radius": 1.6,
+					"distance": 10,
+					"orbit_speed": 0.006,
+					"rotation_speed": 0.0143,
+					"day": 43,
+					"year": 1.8,
+					"texture": "/textures/moon_sulfur.jpg",
+					"description": [
+						{
+							"type": "paragraph",
+							"text": "Volcanes de azufre activos la tiñen de amarillo y negro: la luna más caliente del sistema."
+						}
+					]
+				},
+				{
+					"name": "glacis",
+					"display_name": "Glacis",
+					"radius": 1.4,
+					"distance": 18,
+					"orbit_speed": 0.0073,
+					"rotation_speed": 0.0233,
+					"day": 84,
+					"year": 3.5,
+					"texture": "/textures/moon_ice.jpg",
+					"description": [
+						{
+							"type": "paragraph",
+							"text": "Su capa de hielo se fractura por las mareas de Titanor."
+						}
+					]
+				},
+				{
+					"name": "umbra",
+					"display_name": "Umbra",
+					"radius": 2.1,
+					"distance": 28,
+					"orbit_speed": 0.0097,
+					"rotation_speed": 0.035,
+					"day": 168,
+					"year": 7,
+					"texture": "/textures/moon_dark.jpg",
+					"description": [
+						{
+							"type": "paragraph",
+							"text": "La luna más grande del sistema; su superficie oscura absorbe casi toda la luz de Áurea."
+						}
+					]
+				},
+				{
+					"name": "lyra",
+					"display_name": "Lyra",
+					"radius": 1.2,
+					"distance": 38,
+					"orbit_speed": 0.0157,
+					"rotation_speed": 0.064,
+					"day": 384,
+					"year": 16,
+					"texture": "/textures/moon_grey.jpg",
+					"description": [
+						{
+							"type": "paragraph",
+							"text": "Antigua y llena de cráteres: no ha cambiado en miles de millones de años."
+						}
+					]
+				}
+			],
+			"rings": [
+				{
+					"name": "anillo_tenue",
+					"display_name": "Anillo de polvo",
+					"inside_radius": 22,
+					"outside_radius": 24.5,
+					"segments": 128,
+					"description": [
+						{
+							"type": "paragraph",
+							"text": "Un anillo débil de polvo fino que solo se ve a contraluz."
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "celestine",
+			"display_name": "Celestine",
+			"radius": 14,
+			"texture": "/textures/celestine.jpg",
+			"distance": 420,
+			"orbit_speed": 0.7167,
+			"rotation_speed": 0.0071,
+			"year": 4300,
+			"day": 10.6,
+			"description": [
+				{
+					"type": "paragraph",
+					"text": "La joya del sistema: un gigante dorado con tres anillos brillantes de hielo y roca. Es tan poco denso que flotaría en un océano lo bastante grande."
+				},
+				{
+					"type": "list",
+					"ordered": false,
+					"items": [
+						"Tres anillos con huecos entre ellos",
+						"Los huecos los abren lunas pastoras",
+						"Tres lunas visibles"
+					]
+				},
+				{
+					"type": "quote",
+					"text": "Ningún telescopio la muestra igual dos noches seguidas.",
+					"cite": "Observatorio de Thalassa"
+				}
+			],
+			"layers": [],
+			"moons": [
+				{
+					"name": "aurelia",
+					"display_name": "Aurelia",
+					"radius": 1.8,
+					"distance": 24,
+					"orbit_speed": 0.0074,
+					"rotation_speed": 0.0229,
+					"day": 96,
+					"year": 4,
+					"texture": "/textures/moon_grey.jpg",
+					"description": [
+						{
+							"type": "paragraph",
+							"text": "La luna mayor de Celestine; su gravedad mantiene el borde exterior de los anillos."
+						}
+					]
+				},
+				{
+					"name": "selis",
+					"display_name": "Selis",
+					"radius": 1,
+					"distance": 34,
+					"orbit_speed": 0.0095,
+					"rotation_speed": 0.0356,
+					"day": 192,
+					"year": 8,
+					"texture": "/textures/moon_ice.jpg",
+					"description": [
+						{
+							"type": "paragraph",
+							"text": "Una luna pastora: abre el hueco entre los anillos A y B."
+						}
+					]
+				},
+				{
+					"name": "vesper",
+					"display_name": "Vesper",
+					"radius": 0.8,
+					"distance": 44,
+					"orbit_speed": 0.0125,
+					"rotation_speed": 0.0545,
+					"day": 360,
+					"year": 15,
+					"texture": "/textures/moon_rust.jpg",
+					"description": [
+						{
+							"type": "paragraph",
+							"text": "Rojiza y de órbita lejana; podría ser un cometa capturado."
+						}
+					]
+				}
+			],
+			"rings": [
+				{
+					"name": "anillo_c",
+					"display_name": "Anillo C",
+					"inside_radius": 18,
+					"outside_radius": 22,
+					"segments": 128,
+					"description": [
+						{
+							"type": "paragraph",
+							"text": "El anillo interior: fino y semitransparente."
+						}
+					]
+				},
+				{
+					"name": "anillo_b",
+					"display_name": "Anillo B",
+					"inside_radius": 23,
+					"outside_radius": 30,
+					"segments": 128,
+					"description": [
+						{
+							"type": "paragraph",
+							"text": "El más ancho y brillante, formado por bloques de hielo del tamaño de una casa."
+						}
+					]
+				},
+				{
+					"name": "anillo_a",
+					"display_name": "Anillo A",
+					"inside_radius": 31,
+					"outside_radius": 33,
+					"segments": 128,
+					"description": [
+						{
+							"type": "paragraph",
+							"text": "El anillo exterior, separado del B por la división de Selis."
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "boreas",
+			"display_name": "Bóreas",
+			"radius": 9.5,
+			"texture": "/textures/boreas.jpg",
+			"distance": 530,
+			"orbit_speed": 0.9048,
+			"rotation_speed": 0.0081,
+			"year": 7600,
+			"day": 17,
+			"description": [
+				{
+					"type": "paragraph",
+					"text": "Un gigante de hielo de color turquesa, con vientos de más de 2.000 km/h y una gran mancha oscura que aparece y desaparece cada pocos años."
+				}
+			],
+			"layers": [
+				{
+					"name": "bruma_boreas",
+					"display_name": "Bruma de metano",
+					"radius": 9.8,
+					"opacity": 0.22,
+					"texture": "/textures/haze.jpg",
+					"rotation_speed": 0.013,
+					"description": [
+						{
+							"type": "paragraph",
+							"text": "Una neblina de metano que le da su tono azulado."
+						}
+					]
+				}
+			],
+			"moons": [
+				{
+					"name": "tritonia",
+					"display_name": "Tritonia",
+					"radius": 1.5,
+					"distance": 12,
+					"orbit_speed": 0.01,
+					"rotation_speed": 0.0343,
+					"day": 144,
+					"year": 6,
+					"texture": "/textures/moon_ice.jpg",
+					"description": [
+						{
+							"type": "paragraph",
+							"text": "Tiene géiseres de nitrógeno que lanzan columnas de 8 km de altura."
+						}
+					]
+				},
+				{
+					"name": "oriel",
+					"display_name": "Oriel",
+					"radius": 0.7,
+					"distance": 20,
+					"orbit_speed": 0.0071,
+					"rotation_speed": 0.0267,
+					"day": 72,
+					"year": 3,
+					"texture": "/textures/moon_jade.jpg",
+					"description": [
+						{
+							"type": "paragraph",
+							"text": "Una luna pequeña con un terreno extraño de surcos y acantilados."
+						}
+					]
+				}
+			],
+			"rings": [
+				{
+					"name": "anillo_fino",
+					"display_name": "Anillo oscuro",
+					"inside_radius": 13,
+					"outside_radius": 14.5,
+					"segments": 128,
+					"description": [
+						{
+							"type": "paragraph",
+							"text": "Un anillo estrecho y oscuro, casi invisible."
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "nyx",
+			"display_name": "Nyx",
+			"radius": 2.6,
+			"texture": "/textures/nyx.jpg",
+			"distance": 620,
+			"orbit_speed": 0.9649,
+			"rotation_speed": 0.0167,
+			"year": 11000,
+			"day": 150,
+			"description": [
+				{
+					"type": "paragraph",
+					"text": "Un planeta enano en el borde del sistema, tan lejos que Áurea se ve como una estrella más. Sus llanuras de nitrógeno helado forman un gran corazón blanco."
+				},
+				{
+					"type": "list",
+					"ordered": false,
+					"items": [
+						"Una luna casi de su mismo tamaño: Eco",
+						"Nyx y Eco giran una alrededor de la otra"
+					]
+				}
+			],
+			"layers": [],
+			"moons": [
+				{
+					"name": "eco",
+					"display_name": "Eco",
+					"radius": 1.2,
+					"distance": 6,
+					"orbit_speed": 0.0167,
+					"rotation_speed": 0.08,
+					"day": 144,
+					"year": 6,
+					"texture": "/textures/moon_grey.jpg",
+					"description": [
+						{
+							"type": "paragraph",
+							"text": "Tan grande en proporción a Nyx que juntas se consideran un planeta doble."
+						}
+					]
+				}
+			],
+			"rings": []
+		}
+	]
+}

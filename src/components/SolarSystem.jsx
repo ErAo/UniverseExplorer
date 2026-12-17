@@ -59,6 +59,14 @@ export default function SolarSystem({ solarSystemDB }) {
 		});
 		scene.onSelect = setSelection;
 
+		// Vista general a la medida del sistema (el planeta más lejano y sus lunas).
+		const extent = planets.reduce((max, p) => {
+			const moons = (p.moons || []).reduce((m, moon) => Math.max(m, (Number(moon.distance) || 0) + (Number(moon.radius) || 0)), 0);
+			const rings = (p.rings || []).reduce((m, ring) => Math.max(m, Number(ring.outside_radius) || 0, Number(ring.inside_radius) || 0), 0);
+			return Math.max(max, (Number(p.distance) || 0) + (Number(p.radius) || 0) + Math.max(moons, rings));
+		}, Number(stars[0].radius) || 30);
+		scene.setOverview(extent);
+
 		const clock = new THREE.Clock();
 		let frame;
 		const loop = () => {
