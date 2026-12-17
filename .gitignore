@@ -49,3 +49,6 @@ server.js
 # Despliegue
 /deploy/
 universe-explorer-config.php
+
+# configuración del servidor
+/api/config.php

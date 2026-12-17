@@ -10,3 +10,8 @@ Options -Indexes
 <IfModule mod_rewrite.c>
   RewriteRule ^src/ - [F,L]
 </IfModule>
+
+# La configuración no se puede abrir desde la web
+<FilesMatch "^config(\.example)?\.php$">
+  Require all denied
+</FilesMatch>

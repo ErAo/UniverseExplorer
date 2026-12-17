@@ -1,7 +1,8 @@
 <?php
-// Copia este archivo FUERA de public_html, en la carpeta de inicio de tu cuenta
-// cPanel: /home/TU_USUARIO/universe-explorer-config.php
-// (o junto a la carpeta del subdominio: un nivel por encima de su document root).
+// Configuración de la API.
+// Copia este archivo como config.php en esta misma carpeta (api/) y complétalo.
+// api/.htaccess impide leerlo desde la web, y como no viene en el paquete,
+// desplegar no lo sobrescribe.
 return [
     // cPanel → Bases de datos MySQL: crea la base, el usuario y asígnale todos los privilegios.
     'db_host' => 'localhost',

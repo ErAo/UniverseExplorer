@@ -55,7 +55,7 @@ Las peticiones que modifican datos deben llevar `X-Requested-With: fetch`. Las t
 
 Requiere Node 20+, PHP 8.1+ con `pdo_mysql` y un MySQL/MariaDB.
 
-1. Crea una base de datos y un archivo de configuración a partir de `universe-explorer-config.example.php`.
+1. Crea una base de datos y un archivo de configuración a partir de `api/config.example.php`.
 2. `npm install`
 3. `npm run build` (una vez, para tener `out/`)
 4. En una terminal, la API: `UE_CONFIG=/ruta/a/tu-config.php npm run api` (sirve `out/` y `/api` en http://127.0.0.1:8000)
@@ -65,14 +65,14 @@ Requiere Node 20+, PHP 8.1+ con `pdo_mysql` y un MySQL/MariaDB.
 
 1. **Subdominio**: cPanel → Dominios → crea p. ej. `universe.richarenas.com` (su carpeta suele ser `/home/USUARIO/universe.richarenas.com`).
 2. **Base de datos**: cPanel → Bases de datos MySQL → crea base y usuario, y asigna todos los privilegios.
-3. **Configuración**: copia `universe-explorer-config.example.php` como `/home/USUARIO/universe-explorer-config.php` (fuera de cualquier carpeta pública) y rellénalo.
+3. **Configuración**: tras subir los archivos (paso 5), en la carpeta `api/` del subdominio copia `config.example.php` como `config.php` y rellénalo.
 4. **PHP**: en «Seleccionar versión de PHP» elige 8.1 o superior con `pdo_mysql`.
 5. **Archivos**:
    - Manual: `npm run build && npm run package` y sube el contenido de `deploy/` a la carpeta del subdominio.
    - Automático: el workflow `.github/workflows/deploy.yml` lo hace en cada push a `main`. Configura los secretos `FTP_SERVER`, `FTP_USERNAME` y `FTP_PASSWORD` y, si hace falta, las variables `FTP_SERVER_DIR` (por defecto `universe.richarenas.com/`) y `FTP_PROTOCOL` (por defecto `ftps`).
 6. **HTTPS**: activa AutoSSL y descomenta el bloque «Forzar HTTPS» de `hosting/.htaccess`.
 
-La API busca la configuración en `UE_CONFIG` o una carpeta por encima del document root del subdominio. Si el subdominio está dentro de `public_html`, pon el archivo una carpeta por encima de la del subdominio.
+La API busca la configuración en `UE_CONFIG` (desarrollo local) o en `api/config.php`. `api/.htaccess` impide abrir ese archivo (y `api/src/`) desde la web. Como `config.php` no está en Git ni en el paquete, desplegar no lo sobrescribe.
 
 ## Autores
 
