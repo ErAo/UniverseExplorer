@@ -9,6 +9,10 @@ export default function SolarSystem({ solarSystemDB, cta = () => { } }) {
 	const [threeScene, setThreeScene] = useState(null);
 	const [planets, setPlanets] = useState(null);
 	const [LocalSolarSystem, setLocalSolarSystem] = useState(null);
+	const [selected, setSelected] = useState(null);
+
+	// Libera WebGL y los controles al desmontar (p. ej. al cerrar la vista previa).
+	useEffect(() => () => threeScene?.dispose?.(), [threeScene]);
 
 	useEffect(() => {
 		if (!threeScene && LocalSolarSystem) {
@@ -131,12 +135,26 @@ export default function SolarSystem({ solarSystemDB, cta = () => { } }) {
 		<div className='SolarSystem'>
 			<canvas ref={canvasElement} id='myThreeJsCanvas' />
 			<div id='planets-list'>
+				{selected && (
+					<button
+						type='button'
+						className='planets-list__reset'
+						onClick={() => {
+							threeScene?.resetView();
+							setSelected(null);
+						}}>
+						← Vista general
+					</button>
+				)}
 				{planets?.map((planet, index) => (
 					<div
 						key={`planet-${planet.name}_${index}`}
 						id={planet.name}
+						title={planet.display_name}
+						className={selected === planet.name ? 'is-selected' : ''}
 						onClick={function () {
-							threeScene.selectPlanet(planet.name);
+							threeScene?.selectPlanet(planet.name);
+							setSelected(planet.name);
 						}}>
 						<figure
 							className='sphere'

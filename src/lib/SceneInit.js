@@ -33,145 +33,101 @@ export default class SceneInit {
     this.targetCamera = 0;
   }
 
-  initScene(setStopOrbitRotation, element) {
-    this.camera = new THREE.PerspectiveCamera(
-      this.fov,
-      window.innerWidth / window.innerHeight,
-      0.01,
-      10000
-    );
-    this.camera.position.z = 128;
+  /** Tamaño real del contenedor del canvas (no el de la ventana). */
+  getSize() {
+    const parent = this.element?.parentElement;
+    const width = parent?.clientWidth || window.innerWidth;
+    const height = parent?.clientHeight || window.innerHeight;
+    return { width, height };
+  }
 
-    this.camera.enableDamping = true;
+  initScene(setStopOrbitRotation, element) {
+    this.element = element;
+    const { width, height } = this.getSize();
+
+    this.camera = new THREE.PerspectiveCamera(this.fov, width / height, 0.01, 10000);
+    this.camera.position.set(0, 60, 220);
 
     this.scene = new THREE.Scene();
 
-    // rayCaster
     this.rayCaster = new THREE.Raycaster();
     this.pointer = new THREE.Vector2();
 
-    this.renderer = new THREE.WebGLRenderer({
-      canvas: element,
-      antialias: true,
-    });
+    this.renderer = new THREE.WebGLRenderer({ canvas: element, antialias: true });
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.setSize(width, height, false);
+    element.classList.add('canvas-init');
 
-    element.classList.add('canvas-init')
-    this.renderer.setSize(window.innerWidth, window.innerHeight);
-
-    //OrbitControls
+    // Cámara: arrastrar = girar, rueda = zoom, botón derecho = desplazar.
+    // Con un planeta seleccionado, la cámara lo sigue y se gira a su alrededor.
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
-
     this.controls.enableDamping = true;
-    //Renderer
+    this.controls.dampingFactor = 0.08;
+    this.controls.rotateSpeed = 0.6;
+    this.controls.zoomSpeed = 0.9;
+    this.controls.minDistance = 2;
+    this.controls.maxDistance = 3000;
+    this.controls.target.set(0, 0, 0);
+    this.controls.update();
+
+    this.followPosition = new THREE.Vector3();
+
     this.renderer.domElement.addEventListener('click', (event) => this.onPointerClick(event, setStopOrbitRotation), false);
-    this.renderer.domElement.addEventListener('wheel', (event) => this.onWheel(event), false);
-    this.renderer.domElement.addEventListener('scroll', (event) => this.onWheel(event), false);
 
-    this.renderer.domElement.addEventListener('mousedown', (event) => this.onMouseDown(event, setStopOrbitRotation), false);
-    this.renderer.domElement.addEventListener('mouseup', (event) => this.onMouseUp(event, setStopOrbitRotation), false);
-    this.renderer.domElement.addEventListener('mousemove', (event) => this.onMove(event), false);
-
-    // if window resizes
-    window.addEventListener("resize", () => this.onWindowResize(), false);
+    // Ajustar al contenedor (ventana o modal de vista previa).
+    this.onWindowResize = this.onWindowResize.bind(this);
+    if (typeof ResizeObserver !== 'undefined' && element.parentElement) {
+      this.resizeObserver = new ResizeObserver(this.onWindowResize);
+      this.resizeObserver.observe(element.parentElement);
+    } else {
+      window.addEventListener('resize', this.onWindowResize, false);
+    }
   }
 
   resetScene() {
     this.scene = new THREE.Scene();
-    this.camera.position.z = 128;
-    this.controls = new OrbitControls(this.camera, this.renderer.domElement);
-    this.controls.enableDamping = true;
-    this.renderer.setSize(window.innerWidth, window.innerHeight);
+    this.resetView();
+    this.onWindowResize();
   }
 
-  onMouseDown(event, setStopOrbitRotation) {
-    if (this.INTERSECTED) {
-      this.moveActive = true;
-      this.previousMousePosition = {
-        x: event.clientX,
-        y: event.clientY
-      };
-    }
-  }
-
-  onMove(event) {
-    if (this.moveActive) {
-      const deltaMove = {
-        x: event.clientX - this.previousMousePosition.x,
-        y: event.clientY - this.previousMousePosition.y,
-        z: 0
-      };
-
-      const toRadians = (angle) => {
-        return angle * (Math.PI / 180);
-      };
-
-      const sphere = this.INTERSECTED.targetCamera;
-
-      let deltaX = -deltaMove.y * 1;
-      let deltaY = -deltaMove.x * 1;
-
-      let deltaXRadians = toRadians(deltaX);
-      let deltaYRadians = toRadians(deltaY);
-      let deltaZRadians = toRadians(0);
-
-      let deltaRotationQuaternion = new THREE.Quaternion().setFromEuler(
-        new THREE.Euler(deltaXRadians, deltaYRadians, deltaZRadians, 'XYZ')
-      );
-
-      sphere.quaternion.multiplyQuaternions(deltaRotationQuaternion, sphere.quaternion);
-
-      this.previousMousePosition = {
-        x: event.clientX,
-        y: event.clientY
-      };
-    }
-  }
-
-  onMouseUp(event, setStopOrbitRotation) {
-    this.moveActive = false
-  }
-
-  onWheel(event) {
-    event.preventDefault();
-    const delta = Math.sign(event.deltaY);
-    this.initialDistance += delta;
-  }
-
+  /** Centra un planeta y la cámara pasa a seguirlo. */
   selectPlanet(planetName) {
-    const object = this.systemMap['planets']['planet_' + planetName];
-    const targetCamera = object;
-    this.INTERSECTED = targetCamera;
-    // delete last ref object
-    this.updateCamera(targetCamera);
+    const object = this.systemMap?.['planets']?.['planet_' + planetName];
+    if (!object) return;
+    this.INTERSECTED = object;
 
-    this.initialDistance = object.config.radius * 2;
+    const position = this.planetPosition(object.mesh);
+    const radius = Number(object.config?.radius) || 5;
+    const distance = Math.max(radius * 6, 8);
+
+    // Mantiene el ángulo desde el que se miraba, a la nueva distancia.
+    const direction = this.camera.position.clone().sub(this.controls.target).normalize();
+    if (direction.lengthSq() === 0) direction.set(0, 0.3, 1).normalize();
+
+    this.controls.target.copy(position);
+    this.camera.position.copy(position).add(direction.multiplyScalar(distance));
+    this.controls.minDistance = radius * 1.3;
+    this.followPosition.copy(position);
+    this.controls.update();
   }
 
-  onPointerClick(event, setStopOrbitRotation) {
-    event.stopPropagation()
+  /** Vuelve a la vista general del sistema. */
+  resetView() {
+    this.INTERSECTED = null;
+    this.controls.minDistance = 2;
+    this.controls.target.set(0, 0, 0);
+    this.camera.position.set(0, 60, 220);
+    this.controls.update();
+  }
 
-    const closest = event.target === this.renderer.domElement;
-    if (!closest) return;
-
-    this.pointer.x = (event.clientX / window.innerWidth) * 2 - 1;
-    this.pointer.y = - (event.clientY / window.innerHeight) * 2 + 1;
-
+  onPointerClick(event) {
+    // Coordenadas relativas al canvas (no a la ventana).
+    const rect = this.renderer.domElement.getBoundingClientRect();
+    this.pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+    this.pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
     this.rayCaster.setFromCamera(this.pointer, this.camera);
-
-    const intersects = this.rayCaster.intersectObjects(this.scene.children, true);
-
-    if (intersects.length > 0) {
-      for (let i = 0; i < intersects.length; i++) {
-        const object = intersects[i].object;
-        if (object instanceof THREE.Mesh && object.parent instanceof THREE.Group && i == intersects.length - 1) {
-          //this.INTERSECTED = object;
-          //this.updateCamera(this.INTERSECTED)
-          //setStopOrbitRotation(true);
-        }
-      }
-    }
   }
 
   planetPosition(planetMesh) {
@@ -180,52 +136,42 @@ export default class SceneInit {
     return planetPosition;
   }
 
-  planetTargetPosition(planetMesh) {
-    const planetPosition = this.planetPosition(planetMesh);
-    const targetPosition = planetPosition.clone().add(new THREE.Vector3(0, 0, this.initialDistance))
-    return { targetPosition, planetPosition };
-  }
-
-  calcRotationZ(x, y) {
-    const z = Math.sqrt(Math.pow(x, 2) + Math.pow(y, 2));
-    return z;
-  }
-
-  updateCamera(targetCamera = this.INTERSECTED, controls = false) {
-    if (targetCamera) {
-
-      const { orbit, mesh: planet, targetCamera: fakeCamera } = targetCamera;
-
-      const planetPosition = new THREE.Vector3();
-      planetPosition.setFromMatrixPosition(planet.matrixWorld);
-
-      const offset = new THREE.Vector3(0, 0, this.initialDistance);
-      const positionCamera = offset.applyQuaternion(fakeCamera.quaternion).add(planetPosition);
-
-      this.camera.position.copy(positionCamera);
-      this.camera.lookAt(planetPosition);
-
-    }
+  /** Si hay un planeta seleccionado, desplaza cámara y objetivo con él. */
+  updateCamera() {
+    if (!this.INTERSECTED) return;
+    const position = this.planetPosition(this.INTERSECTED.mesh);
+    const delta = position.clone().sub(this.followPosition);
+    this.camera.position.add(delta);
+    this.controls.target.add(delta);
+    this.followPosition.copy(position);
   }
 
   animate() {
-    // requestAnimationFrame(this.animate.bind(this));
+    if (this.disposed) return;
     requestAnimationFrame(this.animate.bind(this));
-
     this.render();
-    //this.stats.update();
-    //this.controls.update();
   }
 
   render() {
-    this.updateCamera()
-
+    this.updateCamera();
+    this.controls.update();
     this.renderer.render(this.scene, this.camera);
   }
 
   onWindowResize() {
-    this.camera.aspect = window.innerWidth / window.innerHeight;
+    if (!this.renderer) return;
+    const { width, height } = this.getSize();
+    if (!width || !height) return;
+    this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
-    this.renderer.setSize(window.innerWidth, window.innerHeight);
+    this.renderer.setSize(width, height, false);
+  }
+
+  dispose() {
+    this.disposed = true;
+    this.resizeObserver?.disconnect();
+    window.removeEventListener('resize', this.onWindowResize);
+    this.controls?.dispose();
+    this.renderer?.dispose();
   }
 }
