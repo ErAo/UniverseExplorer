@@ -30,6 +30,7 @@ Además:
 - Validación del sistema en el servidor (números, nombres, texturas: rutas del sitio o imágenes `data:` de hasta ~2 MB).
 - Límite de intentos de login por IP, ids públicos aleatorios (no secuenciales) y solo el dueño puede editar o borrar.
 - Se puede explorar un sistema de ejemplo sin registrarse (`/model/`).
+- Panel de administración rediseñado: listado con miniaturas y acciones (editar, ver, copiar enlace, eliminar), y un editor propio en lugar del formulario genérico de `@rjsf` (secciones plegables, selector de texturas, errores en cada campo, aviso de cambios sin guardar y Ctrl + S).
 - Se corrigió el canvas 3D, que se volvía a montar y quedaba en negro en la vista pública.
 
 ## API

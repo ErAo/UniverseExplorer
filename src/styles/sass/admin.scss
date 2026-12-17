@@ -1,0 +1,948 @@
+// Panel de administración (dashboard, editor y perfil).
+// Todo va bajo .ue-admin para no mezclarse con los estilos de la web pública.
+
+.ue-admin {
+	--ue-bg: #0a0f1c;
+	--ue-surface: #111827;
+	--ue-surface-2: #172033;
+	--ue-border: rgba(255, 255, 255, 0.08);
+	--ue-border-strong: rgba(255, 255, 255, 0.16);
+	--ue-text: #e7eaf1;
+	--ue-muted: #8d97ab;
+	--ue-accent: #fca311;
+	--ue-accent-ink: #1a1203;
+	--ue-danger: #f87171;
+	--ue-ok: #4ade80;
+	--ue-radius: 12px;
+
+	display: grid;
+	grid-template-columns: 240px minmax(0, 1fr);
+	min-height: 100vh;
+	background: var(--ue-bg);
+	color: var(--ue-text);
+	font-size: 1.4rem;
+	line-height: 1.5;
+
+	// Neutraliza los estilos globales de la web pública
+	p,
+	span,
+	a,
+	small,
+	strong {
+		font-size: inherit;
+		font-weight: inherit;
+	}
+	strong {
+		font-weight: 600;
+	}
+	a {
+		color: inherit;
+		text-decoration: none;
+	}
+	h1,
+	h2,
+	h3 {
+		font-weight: 600;
+		letter-spacing: -0.01em;
+	}
+	button {
+		margin: 0;
+		font: inherit;
+		color: inherit;
+		transform: none;
+		filter: none;
+		box-shadow: none;
+
+		&:hover,
+		&:active {
+			transform: none;
+			filter: none;
+			box-shadow: none;
+		}
+		svg {
+			margin: 0;
+		}
+	}
+	:focus-visible {
+		outline: 2px solid var(--ue-accent);
+		outline-offset: 2px;
+	}
+
+	&--loading {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 1rem;
+		color: var(--ue-muted);
+	}
+}
+
+.ue-muted {
+	color: var(--ue-muted);
+}
+
+.ue-spinner {
+	width: 18px;
+	height: 18px;
+	border-radius: 50%;
+	border: 2px solid var(--ue-border-strong);
+	border-top-color: var(--ue-accent);
+	animation: ue-spin 0.8s linear infinite;
+	display: inline-block;
+}
+@keyframes ue-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+// ---------- Barra lateral ----------
+.ue-sidebar {
+	position: sticky;
+	top: 0;
+	height: 100vh;
+	display: flex;
+	flex-direction: column;
+	gap: 2.4rem;
+	padding: 2rem 1.4rem;
+	background: var(--ue-surface);
+	border-right: 1px solid var(--ue-border);
+}
+
+.ue-brand {
+	display: flex;
+	align-items: center;
+	gap: 1rem;
+	padding: 0 0.8rem;
+	font-weight: 600;
+	font-size: 1.5rem;
+
+	&__logo {
+		width: 26px;
+		height: 26px;
+		border-radius: 50%;
+		background: radial-gradient(circle at 35% 35%, #ffd27a, var(--ue-accent) 45%, #b45309);
+		box-shadow: 0 0 14px rgba(252, 163, 17, 0.45);
+	}
+}
+
+.ue-nav {
+	display: flex;
+	flex-direction: column;
+	gap: 0.4rem;
+	flex: 1;
+
+	&__link {
+		display: flex;
+		align-items: center;
+		gap: 1.1rem;
+		padding: 0.9rem 1rem;
+		border-radius: 8px;
+		color: var(--ue-muted);
+		transition: background 0.15s, color 0.15s;
+
+		&:hover {
+			background: var(--ue-surface-2);
+			color: var(--ue-text);
+		}
+		&.is-active {
+			background: rgba(252, 163, 17, 0.12);
+			color: var(--ue-accent);
+		}
+	}
+}
+
+.ue-user {
+	display: flex;
+	align-items: center;
+	gap: 1rem;
+	padding: 1.2rem 0.6rem 0;
+	border-top: 1px solid var(--ue-border);
+
+	&__info {
+		min-width: 0;
+		flex: 1;
+		display: flex;
+		flex-direction: column;
+		line-height: 1.3;
+
+		strong,
+		small {
+			white-space: nowrap;
+			overflow: hidden;
+			text-overflow: ellipsis;
+		}
+		small {
+			color: var(--ue-muted);
+			font-size: 1.2rem;
+		}
+	}
+}
+
+.ue-avatar {
+	flex: none;
+	display: grid;
+	place-items: center;
+	width: 36px;
+	height: 36px;
+	border-radius: 50%;
+	background: linear-gradient(135deg, #1e3a8a, #0e7490);
+	font-weight: 600;
+	font-size: 1.3rem;
+
+	&--lg {
+		width: 64px;
+		height: 64px;
+		font-size: 2.2rem;
+	}
+}
+
+// ---------- Contenido ----------
+.ue-main {
+	padding: 3.2rem clamp(1.6rem, 4vw, 4.8rem) 6rem;
+	min-width: 0;
+	max-width: 1180px;
+	width: 100%;
+}
+
+.ue-page-header {
+	display: flex;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 2rem;
+	flex-wrap: wrap;
+	margin-bottom: 2.8rem;
+
+	h1 {
+		font-size: 2.6rem;
+		margin: 0;
+	}
+	p {
+		color: var(--ue-muted);
+		margin: 0.4rem 0 0;
+	}
+}
+
+.ue-card {
+	background: var(--ue-surface);
+	border: 1px solid var(--ue-border);
+	border-radius: var(--ue-radius);
+}
+
+.ue-alert {
+	padding: 1.2rem 1.6rem;
+	border-radius: 8px;
+	margin-bottom: 2rem;
+
+	&--error {
+		background: rgba(248, 113, 113, 0.1);
+		border: 1px solid rgba(248, 113, 113, 0.3);
+		color: var(--ue-danger);
+	}
+}
+
+// ---------- Botones ----------
+.ue-admin .ue-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.7rem;
+	padding: 0.9rem 1.6rem;
+	border-radius: 8px;
+	border: 1px solid transparent;
+	font-weight: 500;
+	white-space: nowrap;
+	cursor: pointer;
+	transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+
+	&--primary {
+		background: var(--ue-accent);
+		color: var(--ue-accent-ink);
+
+		&:hover {
+			background: #ffb53d;
+		}
+	}
+	&--ghost {
+		background: transparent;
+		border-color: var(--ue-border-strong);
+
+		&:hover {
+			background: var(--ue-surface-2);
+		}
+	}
+	&--sm {
+		padding: 0.6rem 1.1rem;
+		font-size: 1.3rem;
+	}
+	&:disabled {
+		opacity: 0.45;
+		cursor: not-allowed;
+	}
+}
+
+.ue-admin .ue-icon-btn {
+	display: inline-grid;
+	place-items: center;
+	flex: none;
+	width: 34px;
+	height: 34px;
+	border-radius: 8px;
+	border: 1px solid transparent;
+	background: transparent;
+	color: var(--ue-muted);
+	cursor: pointer;
+	transition: background 0.15s, color 0.15s;
+
+	&:hover {
+		background: var(--ue-surface-2);
+		color: var(--ue-text);
+	}
+	&--danger:hover {
+		background: rgba(248, 113, 113, 0.12);
+		color: var(--ue-danger);
+	}
+}
+
+// ---------- Listado de sistemas ----------
+.ue-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+	gap: 1.6rem;
+}
+
+.ue-skeleton {
+	height: 300px;
+	background: linear-gradient(90deg, var(--ue-surface) 0%, var(--ue-surface-2) 50%, var(--ue-surface) 100%);
+	background-size: 200% 100%;
+	animation: ue-shimmer 1.4s ease-in-out infinite;
+}
+@keyframes ue-shimmer {
+	to {
+		background-position: -200% 0;
+	}
+}
+
+.ue-system {
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+	transition: border-color 0.15s, transform 0.15s;
+
+	&:hover {
+		border-color: var(--ue-border-strong);
+		transform: translateY(-2px);
+	}
+
+	&__preview {
+		display: block;
+		background: radial-gradient(ellipse at center, #13203b 0%, #070b14 75%);
+		border-bottom: 1px solid var(--ue-border);
+	}
+	&__body {
+		padding: 1.4rem 1.6rem 0.4rem;
+	}
+	&__title {
+		font-size: 1.7rem;
+		margin: 0 0 0.4rem;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	&__meta,
+	&__date {
+		margin: 0;
+		color: var(--ue-muted);
+		font-size: 1.3rem;
+	}
+	&__actions {
+		display: flex;
+		align-items: center;
+		gap: 0.4rem;
+		padding: 1.2rem 1.2rem 1.4rem 1.6rem;
+		margin-top: auto;
+
+		.ue-btn {
+			margin-right: auto;
+		}
+	}
+}
+
+// Miniatura: estrella con planetas en órbita
+.ue-thumb {
+	position: relative;
+	height: 170px;
+	overflow: hidden;
+
+	&__star {
+		position: absolute;
+		left: 50%;
+		top: 50%;
+		width: 44px;
+		height: 44px;
+		margin: -22px 0 0 -22px;
+		border-radius: 50%;
+		background: var(--ue-accent) center / cover;
+		box-shadow: 0 0 28px rgba(252, 163, 17, 0.55);
+	}
+	&__orbit {
+		--size: calc(80px + var(--i) * 36px);
+		position: absolute;
+		left: 50%;
+		top: 50%;
+		width: var(--size);
+		height: calc(var(--size) * 0.55);
+		margin: calc(var(--size) * -0.275) 0 0 calc(var(--size) / -2);
+		border: 1px solid rgba(255, 255, 255, 0.1);
+		border-radius: 50%;
+	}
+	&__planet {
+		position: absolute;
+		left: 50%;
+		top: 50%;
+		width: 12px;
+		height: 12px;
+		margin: -6px;
+		border-radius: 50%;
+		background: #60a5fa center / cover;
+		transform: rotate(var(--a)) translateX(calc(var(--size) / 2)) rotate(calc(var(--a) * -1)) scaleY(1.8);
+		transform-origin: center;
+		box-shadow: inset -3px -2px 5px rgba(0, 0, 0, 0.6);
+	}
+}
+
+.ue-empty {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 1rem;
+	padding: 6rem 2rem;
+	text-align: center;
+	color: var(--ue-muted);
+	border: 1px dashed var(--ue-border-strong);
+	border-radius: var(--ue-radius);
+
+	svg {
+		color: var(--ue-accent);
+	}
+	h2 {
+		color: var(--ue-text);
+		font-size: 1.9rem;
+		margin: 0.6rem 0 0;
+	}
+	p {
+		margin: 0 0 1rem;
+	}
+}
+
+// ---------- Perfil ----------
+.ue-profile {
+	display: flex;
+	align-items: center;
+	gap: 2rem;
+	padding: 2.4rem;
+	margin-bottom: 1.6rem;
+
+	h2 {
+		font-size: 2rem;
+		margin: 0;
+	}
+	p {
+		margin: 0.2rem 0 0;
+	}
+}
+
+.ue-stats {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 1.6rem;
+}
+
+.ue-stat {
+	padding: 2rem 2.4rem;
+	display: flex;
+	flex-direction: column;
+
+	strong {
+		font-size: 2.8rem;
+		font-weight: 600;
+	}
+	span {
+		color: var(--ue-muted);
+	}
+}
+
+// ---------- Editor ----------
+.ue-editor {
+	display: flex;
+	flex-direction: column;
+	gap: 2.4rem;
+}
+
+.ue-toolbar {
+	position: sticky;
+	top: 0;
+	z-index: 20;
+	display: flex;
+	align-items: center;
+	gap: 1.2rem;
+	margin: -3.2rem calc(clamp(1.6rem, 4vw, 4.8rem) * -1) 0;
+	padding: 1.4rem clamp(1.6rem, 4vw, 4.8rem);
+	background: rgba(10, 15, 28, 0.88);
+	backdrop-filter: blur(10px);
+	border-bottom: 1px solid var(--ue-border);
+
+	&__title {
+		flex: 1;
+		min-width: 0;
+		padding: 0.6rem 0.8rem;
+		border: 1px solid transparent;
+		border-radius: 8px;
+		background: transparent;
+		color: var(--ue-text);
+		font: inherit;
+		font-size: 2rem;
+		font-weight: 600;
+
+		&:hover {
+			border-color: var(--ue-border);
+		}
+		&:focus {
+			outline: none;
+			border-color: var(--ue-accent);
+			background: var(--ue-surface);
+		}
+		&.has-error {
+			border-color: var(--ue-danger);
+		}
+	}
+	&__actions {
+		display: flex;
+		align-items: center;
+		gap: 0.8rem;
+	}
+}
+
+.ue-status {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.6rem;
+	color: var(--ue-muted);
+	font-size: 1.25rem;
+	white-space: nowrap;
+
+	&__dot {
+		width: 8px;
+		height: 8px;
+		border-radius: 50%;
+		background: var(--ue-ok);
+	}
+	&.is-dirty &__dot {
+		background: var(--ue-accent);
+	}
+}
+
+.ue-group {
+	display: flex;
+	flex-direction: column;
+	gap: 1rem;
+
+	&__header {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+
+		h3 {
+			display: flex;
+			align-items: center;
+			gap: 0.8rem;
+			margin: 0;
+			font-size: 1.6rem;
+
+			svg {
+				color: var(--ue-accent);
+			}
+		}
+	}
+	&__empty {
+		margin: 0;
+		padding: 1.6rem;
+		color: var(--ue-muted);
+		border: 1px dashed var(--ue-border-strong);
+		border-radius: 10px;
+		text-align: center;
+	}
+
+	// Grupos dentro de un planeta (lunas, capas, anillos)
+	.ue-body__content & {
+		margin-top: 2rem;
+		padding-top: 1.6rem;
+		border-top: 1px solid var(--ue-border);
+
+		h3 {
+			font-size: 1.4rem;
+		}
+	}
+}
+
+.ue-badge {
+	display: inline-grid;
+	place-items: center;
+	min-width: 22px;
+	height: 20px;
+	padding: 0 0.6rem;
+	border-radius: 10px;
+	background: var(--ue-surface-2);
+	color: var(--ue-muted);
+	font-size: 1.15rem;
+	font-weight: 500;
+}
+
+.ue-body {
+	background: var(--ue-surface);
+	border: 1px solid var(--ue-border);
+	border-radius: var(--ue-radius);
+	transition: border-color 0.15s;
+
+	&.is-open {
+		border-color: var(--ue-border-strong);
+	}
+	&.has-error {
+		border-color: rgba(248, 113, 113, 0.5);
+	}
+	&--l2 {
+		background: var(--ue-surface-2);
+		border-radius: 10px;
+	}
+
+	&__header {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		padding-right: 1rem;
+	}
+	&__toggle {
+		flex: 1;
+		min-width: 0;
+		display: flex;
+		align-items: center;
+		gap: 1.2rem;
+		padding: 1.2rem 1.4rem;
+		border: 0;
+		background: transparent;
+		text-align: left;
+		cursor: pointer;
+	}
+	&__sphere,
+	&__ring {
+		flex: none;
+		width: 34px;
+		height: 34px;
+		border-radius: 50%;
+		background: #334155 center / cover;
+		box-shadow: inset -6px -4px 10px rgba(0, 0, 0, 0.55);
+	}
+	&--l2 &__sphere,
+	&--l2 &__ring {
+		width: 26px;
+		height: 26px;
+	}
+	&__ring {
+		background: transparent;
+		border: 3px double var(--ue-muted);
+		box-shadow: none;
+		transform: scaleY(0.55);
+	}
+	&__titles {
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		line-height: 1.3;
+
+		strong {
+			white-space: nowrap;
+			overflow: hidden;
+			text-overflow: ellipsis;
+		}
+		small {
+			color: var(--ue-muted);
+			font-size: 1.2rem;
+		}
+	}
+	&__alert {
+		color: var(--ue-danger);
+		flex: none;
+	}
+	&__chevron {
+		margin-left: auto !important;
+		color: var(--ue-muted);
+		transition: transform 0.2s;
+		flex: none;
+	}
+	&.is-open > &__header &__chevron {
+		transform: rotate(180deg);
+	}
+	&__content {
+		padding: 0.4rem 1.6rem 1.8rem;
+	}
+}
+
+.ue-fields {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+	gap: 1.4rem 1.6rem;
+}
+
+.ue-field {
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+	min-width: 0;
+
+	&--wide {
+		grid-column: 1 / -1;
+	}
+
+	label,
+	&__label {
+		font-size: 1.25rem;
+		color: var(--ue-muted);
+		font-weight: 500;
+	}
+
+	&__control {
+		position: relative;
+		display: flex;
+		align-items: center;
+	}
+
+	input,
+	textarea {
+		width: 100%;
+		padding: 0.85rem 1.1rem;
+		border: 1px solid var(--ue-border-strong);
+		border-radius: 8px;
+		background: var(--ue-bg);
+		color: var(--ue-text);
+		font: inherit;
+		transition: border-color 0.15s;
+
+		&:hover {
+			border-color: rgba(255, 255, 255, 0.28);
+		}
+		&:focus {
+			outline: none;
+			border-color: var(--ue-accent);
+			box-shadow: 0 0 0 3px rgba(252, 163, 17, 0.15);
+		}
+	}
+	textarea {
+		resize: vertical;
+		min-height: 64px;
+	}
+	&__unit {
+		position: absolute;
+		right: 3.4rem;
+		color: var(--ue-muted);
+		font-size: 1.2rem;
+		pointer-events: none;
+	}
+	&__hint {
+		color: var(--ue-muted);
+		font-size: 1.15rem;
+		opacity: 0.8;
+	}
+	&__error {
+		color: var(--ue-danger);
+		font-size: 1.2rem;
+	}
+	&.has-error input,
+	&.has-error textarea,
+	&.has-error .ue-texture__current {
+		border-color: var(--ue-danger);
+	}
+}
+
+.ue-texture {
+	position: relative;
+
+	&__current {
+		display: flex;
+		align-items: center;
+		gap: 1rem;
+		width: 100%;
+		padding: 0.5rem 1.1rem 0.5rem 0.6rem;
+		border: 1px solid var(--ue-border-strong);
+		border-radius: 8px;
+		background: var(--ue-bg);
+		cursor: pointer;
+		text-align: left;
+
+		span:not(.ue-texture__swatch) {
+			flex: 1;
+		}
+		svg {
+			color: var(--ue-muted);
+			transition: transform 0.2s;
+
+			&.is-open {
+				transform: rotate(180deg);
+			}
+		}
+	}
+	&__swatch {
+		display: grid;
+		place-items: center;
+		width: 30px;
+		height: 30px;
+		flex: none;
+		border-radius: 50%;
+		background: var(--ue-surface-2) center / cover;
+		color: var(--ue-muted);
+	}
+	&__menu {
+		position: absolute;
+		top: calc(100% + 4px);
+		left: 0;
+		right: 0;
+		z-index: 30;
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		gap: 0.4rem;
+		padding: 0.8rem;
+		background: var(--ue-surface-2);
+		border: 1px solid var(--ue-border-strong);
+		border-radius: 10px;
+		box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+	}
+	&__option {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.4rem;
+		padding: 0.8rem 0.4rem;
+		border: 1px solid transparent;
+		border-radius: 8px;
+		background: transparent;
+		cursor: pointer;
+
+		.ue-texture__swatch {
+			width: 38px;
+			height: 38px;
+		}
+		small {
+			font-size: 1.1rem;
+			color: var(--ue-muted);
+			text-align: center;
+		}
+		&:hover {
+			background: var(--ue-surface);
+		}
+		&.is-selected {
+			border-color: var(--ue-accent);
+		}
+	}
+}
+
+// Vista previa 3D a pantalla completa
+.ue-preview {
+	position: fixed;
+	inset: 0;
+	z-index: 1000;
+	display: flex;
+	flex-direction: column;
+	background: #000;
+
+	&__bar {
+		display: flex;
+		align-items: center;
+		gap: 1.6rem;
+		padding: 1rem 1.6rem;
+		background: rgba(10, 15, 28, 0.9);
+		border-bottom: 1px solid var(--ue-border);
+
+		.ue-muted {
+			font-size: 1.25rem;
+			margin-right: auto;
+		}
+	}
+	&__canvas {
+		position: relative;
+		flex: 1;
+		min-height: 0;
+	}
+}
+
+.ue-toast {
+	font-size: 1.4rem;
+}
+
+// ---------- Móvil ----------
+@media (max-width: 860px) {
+	.ue-admin {
+		grid-template-columns: 1fr;
+	}
+	.ue-sidebar {
+		position: sticky;
+		z-index: 40;
+		height: auto;
+		flex-direction: row;
+		align-items: center;
+		gap: 0.8rem;
+		padding: 0.8rem 1rem;
+		border-right: 0;
+		border-bottom: 1px solid var(--ue-border);
+	}
+	.ue-admin .ue-brand {
+		font-size: 0;
+		padding: 0;
+	}
+	.ue-nav {
+		flex-direction: row;
+		overflow-x: auto;
+		scrollbar-width: none;
+
+		&::-webkit-scrollbar {
+			display: none;
+		}
+
+		&__link {
+			padding: 0.8rem;
+
+			span {
+				display: none;
+			}
+		}
+	}
+	.ue-user {
+		border: 0;
+		padding: 0;
+
+		&__info {
+			display: none;
+		}
+	}
+	.ue-main {
+		padding-top: 2rem;
+	}
+	.ue-toolbar {
+		top: 53px;
+		margin-top: -2rem;
+		flex-wrap: wrap;
+
+		&__title {
+			flex-basis: calc(100% - 50px);
+			font-size: 1.7rem;
+		}
+	}
+	.ue-status {
+		margin-right: auto;
+	}
+	.ue-stats {
+		grid-template-columns: 1fr;
+	}
+	.ue-preview__bar .ue-muted {
+		display: none;
+	}
+}

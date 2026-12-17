@@ -553,23 +553,4 @@ footer {
 	}
 }
 
-.public-link {
-	display: flex;
-	align-items: center;
-	gap: 0.4rem;
-	margin-bottom: 1rem;
-	font-size: 0.9rem;
-
-	a {
-		color: inherit;
-		word-break: break-all;
-	}
-}
-
-.dashboard--loading {
-	min-height: 100vh;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	color: #fff;
-}
+@import 'admin';
