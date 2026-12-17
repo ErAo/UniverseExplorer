@@ -4,8 +4,9 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "api": "php -S 127.0.0.1:8000 -t out dev/router.php",
     "build": "next build",
-    "start": "next start",
+    "package": "node scripts/package.mjs",
     "lint": "next lint"
   },
   "dependencies": {
@@ -14,12 +15,8 @@
     "@rjsf/validator-ajv8": "^5.18.2",
     "@splinetool/react-spline": "^2.2.6",
     "@splinetool/runtime": "^1.0.99",
-    "@types/bcryptjs": "^2.4.6",
-    "bcryptjs": "^2.4.3",
     "dat.gui": "^0.7.7",
-    "mongoose": "^8.3.2",
     "next": "14.2.1",
-    "next-auth": "^4.24.7",
     "react": "^18",
     "react-dom": "^18",
     "react-feather": "^2.0.10",

@@ -1,0 +1,12 @@
+# Todas las peticiones a /api/* las atiende index.php
+Options -Indexes
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteRule ^ index.php [QSA,L]
+</IfModule>
+
+# El código de src/ no se sirve directamente
+<IfModule mod_rewrite.c>
+  RewriteRule ^src/ - [F,L]
+</IfModule>

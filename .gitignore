@@ -46,3 +46,6 @@ server.js
 *.log.*
 *.log-*
 *.log/*
+# Despliegue
+/deploy/
+universe-explorer-config.php

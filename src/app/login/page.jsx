@@ -2,7 +2,7 @@
 
 import Navigation from '../../components/Navigation';
 import Footer from '../../partials/Footer';
-import { signIn } from 'next-auth/react';
+import { useAuth } from '../providers';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import Earth from '../../components/Earth';
@@ -16,6 +16,7 @@ export default function Login() {
 	const [loading, setLoading] = useState(false);
 
 	const router = useRouter();
+	const { login } = useAuth();
 
 	const messages = {
 		loading: (
@@ -42,25 +43,11 @@ export default function Login() {
 		const toastLoading = toast.loading(messages.loading, { position: 'bottom-right' });
 
 		try {
-			const res = await signIn('credentials', {
-				email: email,
-				password: password,
-				redirect: false,
-			});
-
-			if (res.ok) {
-				toast.dismiss(toastLoading);
-				toast.success(messages.success, { duration: 4000, position: 'bottom-right' });
-				await new Promise((resolve) => setTimeout(resolve, 1000));
-				router.push('/dashboard');
-				router.refresh();
-			} else {
-				if (res.error) {
-					throw new Error(res.error);
-				} else {
-					throw new Error('Error trying to login');
-				}
-			}
+			await login(email, password);
+			toast.dismiss(toastLoading);
+			toast.success(messages.success, { duration: 4000, position: 'bottom-right' });
+			await new Promise((resolve) => setTimeout(resolve, 1000));
+			router.push('/dashboard/');
 		} catch (error) {
 			setLoading(false);
 			toast.dismiss(toastLoading);

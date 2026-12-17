@@ -525,3 +525,51 @@ footer {
 		background: radial-gradient(circle at 50% 80%, #81e8f6, #76deef 10%, #055194 66%, #062745 100%);
 	}
 }
+
+// Vista pública de un sistema (/model/?id=...)
+.public-system {
+	position: relative;
+	height: 100vh;
+	height: 100dvh;
+
+	&__back {
+		position: absolute;
+		top: 1rem;
+		left: 1rem;
+		z-index: 20;
+		color: #fff;
+		text-decoration: none;
+		font-weight: 500;
+	}
+
+	&__message {
+		min-height: 100vh;
+		display: flex;
+		flex-direction: column;
+		gap: 1rem;
+		align-items: center;
+		justify-content: center;
+		color: #fff;
+	}
+}
+
+.public-link {
+	display: flex;
+	align-items: center;
+	gap: 0.4rem;
+	margin-bottom: 1rem;
+	font-size: 0.9rem;
+
+	a {
+		color: inherit;
+		word-break: break-all;
+	}
+}
+
+.dashboard--loading {
+	min-height: 100vh;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	color: #fff;
+}

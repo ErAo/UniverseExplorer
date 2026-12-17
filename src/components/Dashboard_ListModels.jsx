@@ -1,43 +1,37 @@
-import React from 'react';
+'use client';
+
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Earth from './Earth';
-// get server session
-import { getServerSession } from 'next-auth/next';
-import { authOptions } from '../lib/authOptions';
+import { api } from '../lib/api';
 
+const Dashboard_ListModels = () => {
+	const [systems, setSystems] = useState(null);
+	const [error, setError] = useState(null);
 
-const Dashboard_ListModels = async () => {
-	const list = [
-		['New System', 'Description', '/dashboard/model/create'],
-	];
-	const session = await getServerSession(authOptions);
-	async function getSystems() {
-		const res = await fetch(`http://localhost:3000/api/solarSytstem?user_id=${session?.user?._doc?._id}`, {
-			method: 'GET'
-		});
+	useEffect(() => {
+		api('/systems')
+			.then(({ data }) => setSystems(data))
+			.catch((err) => setError(err.message));
+	}, []);
 
-		if (res.ok) {
-			const { data } = await res.json();
-			return data;
-		} else {
-			const errorData = await res.json();
-			console.error(errorData.message);
-			return [];
-		}
-	}
-	const getRecords = await getSystems();
-	getRecords.forEach((record) => {
-		list.push([record.display_name, record.description, `/dashboard/model/${record._id}`]);
+	const list = [['New System', 'Crea un sistema solar desde cero', '/dashboard/model/create/']];
+	(systems || []).forEach((record) => {
+		const planets = record.planets?.length ?? 0;
+		list.push([record.display_name, `${planets} ${planets === 1 ? 'planeta' : 'planetas'}`, `/dashboard/model/edit/?id=${record._id}`]);
 	});
+
 	return (
 		<div className='dashboard__content-container'>
 			<Earth />
+			{error && <p className='warning'>{error}</p>}
 			{list.map(([item, description, link], index) => (
 				<Link key={index} href={link} className='dashboard_content-item'>
 					<h3>{item}</h3>
 					<p>{description}</p>
 				</Link>
 			))}
+			{systems === null && !error && <p>Cargando sistemas…</p>}
 		</div>
 	);
 };

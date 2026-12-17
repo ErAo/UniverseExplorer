@@ -3,7 +3,6 @@
 import SceneInit from '../lib/SceneInit';
 import { useEffect, useRef, useState } from 'react';
 import Orbit from '../lib/Orbit';
-import { encodeBase64 } from 'bcryptjs';
 
 export default function SolarSystem({ solarSystemDB, cta = () => { } }) {
 	const canvasElement = useRef(null);
@@ -130,7 +129,7 @@ export default function SolarSystem({ solarSystemDB, cta = () => { } }) {
 
 	return (
 		<div className='SolarSystem'>
-			<canvas ref={canvasElement} id='myThreeJsCanvas' key={encodeBase64(JSON.stringify(solarSystemDB))} />
+			<canvas ref={canvasElement} id='myThreeJsCanvas' />
 			<div id='planets-list'>
 				{planets?.map((planet, index) => (
 					<div

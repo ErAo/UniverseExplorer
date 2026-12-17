@@ -1,43 +1,78 @@
 # UniverseExplorer ✨
 
-An interactive web application for exploring the solar system in 3D and creating customized presentations about the planets.
+Aplicación web para explorar sistemas solares en 3D (Three.js) y crear los tuyos: cada usuario diseña estrellas, planetas, lunas, capas y anillos desde un formulario y los ve en una vista previa 3D. Cada sistema tiene un enlace público para compartirlo.
 
-## Description 👀
+## Cómo empezó y qué cambió
 
-...
+**v1 · versión original del equipo** (etiqueta [`v1-nextjs-mongodb`](../../tree/v1-nextjs-mongodb))
 
-## Screenshot 💻
+- Next.js 14 con rutas API (`/api/solarSytstem`, `/api/auth/*`) en un servidor Node.
+- NextAuth (credenciales) para la sesión y un middleware para proteger `/dashboard`.
+- MongoDB + Mongoose con documentos anidados (sistema → planetas → lunas/capas/anillos).
+- Necesitaba un hosting con Node y una base MongoDB.
 
-...
+**v2 · migración a hosting compartido (cPanel)**
 
-## Run Locally 🚀
+El objetivo era desplegarlo en un hosting cPanel con Apache, PHP y MySQL, que no ejecuta Node. Para eso:
 
-Clone the project
+| Antes | Después |
+| --- | --- |
+| Rutas API de Next.js en Node | API REST en PHP 8.1+ (`api/`) con PDO |
+| MongoDB + Mongoose | MySQL: tablas `users` y `solar_systems` (el sistema anidado se guarda como JSON validado) |
+| NextAuth + JWT | Sesión PHP con cookie HttpOnly/SameSite y protección CSRF por cabecera |
+| Middleware de Next | Guardia en el cliente + la API exige sesión y verifica que el sistema sea del usuario |
+| Páginas dinámicas `/dashboard/model/[id]` | Exportación estática con el id en la query: `/dashboard/model/edit/?id=…`, `/model/?id=…` |
+| `fetch('http://localhost:3000/…')` | Cliente único `src/lib/api.js` (mismo dominio) |
 
-```bash
-  git clone https://github.com/SantiagoCode/UniverseExplorer.git
-```
+Además:
 
-Go to the project directory
+- Contraseñas con `password_hash` (bcrypt). Los hashes de bcryptjs son compatibles, así que usuarios importados de Mongo conservan su contraseña.
+- Validación del sistema en el servidor (números, nombres, texturas: rutas del sitio o imágenes `data:` de hasta ~2 MB).
+- Límite de intentos de login por IP, ids públicos aleatorios (no secuenciales) y solo el dueño puede editar o borrar.
+- Se puede explorar un sistema de ejemplo sin registrarse (`/model/`).
+- Se corrigió el canvas 3D, que se volvía a montar y quedaba en negro en la vista pública.
 
-```bash
-  cd UniverseExplorer
-```
+## API
 
-Install dependencies
+| Método | Ruta | Descripción |
+| --- | --- | --- |
+| POST | `/api/auth/signup` | Registro (inicia sesión) |
+| POST | `/api/auth/login` | Inicio de sesión |
+| POST | `/api/auth/logout` | Cierre de sesión |
+| GET | `/api/auth/me` | Usuario actual o `null` |
+| GET | `/api/systems` | Sistemas del usuario |
+| POST | `/api/systems` | Crear sistema |
+| GET | `/api/systems/{id}` | Ver un sistema (público) |
+| PUT | `/api/systems/{id}` | Actualizar (dueño) |
+| DELETE | `/api/systems/{id}` | Borrar (dueño) |
 
-```bash
-  npm install
-```
+Las peticiones que modifican datos deben llevar `X-Requested-With: fetch`. Las tablas se crean solas en la primera petición.
 
-Start the server
+## Desarrollo local
 
-```bash
-  npm run dev
-```
+Requiere Node 20+, PHP 8.1+ con `pdo_mysql` y un MySQL/MariaDB.
 
-## Authors
+1. Crea una base de datos y un archivo de configuración a partir de `universe-explorer-config.example.php`.
+2. `npm install`
+3. `npm run build` (una vez, para tener `out/`)
+4. En una terminal, la API: `UE_CONFIG=/ruta/a/tu-config.php npm run api` (sirve `out/` y `/api` en http://127.0.0.1:8000)
+5. En otra, `npm run dev` (http://localhost:3000; `/api/*` se redirige a la API local)
+
+## Despliegue en cPanel
+
+1. **Subdominio**: cPanel → Dominios → crea p. ej. `universe.richarenas.com` (su carpeta suele ser `/home/USUARIO/universe.richarenas.com`).
+2. **Base de datos**: cPanel → Bases de datos MySQL → crea base y usuario, y asigna todos los privilegios.
+3. **Configuración**: copia `universe-explorer-config.example.php` como `/home/USUARIO/universe-explorer-config.php` (fuera de cualquier carpeta pública) y rellénalo.
+4. **PHP**: en «Seleccionar versión de PHP» elige 8.1 o superior con `pdo_mysql`.
+5. **Archivos**:
+   - Manual: `npm run build && npm run package` y sube el contenido de `deploy/` a la carpeta del subdominio.
+   - Automático: el workflow `.github/workflows/deploy.yml` lo hace en cada push a `main`. Configura los secretos `FTP_SERVER`, `FTP_USERNAME` y `FTP_PASSWORD` y, si hace falta, las variables `FTP_SERVER_DIR` (por defecto `universe.richarenas.com/`) y `FTP_PROTOCOL` (por defecto `ftps`).
+6. **HTTPS**: activa AutoSSL y descomenta el bloque «Forzar HTTPS» de `hosting/.htaccess`.
+
+La API busca la configuración en `UE_CONFIG` o una carpeta por encima del document root del subdominio. Si el subdominio está dentro de `public_html`, pon el archivo una carpeta por encima de la del subdominio.
+
+## Autores
 
 - [@SantiagoCode](https://www.github.com/SantiagoCode)
 - [@Ruth200218](https://github.com/Ruth200218)
-- [@ErAo](https://github.com/ErAo)
+- [@ErAo](https://github.com/ErAo) · migración a PHP + MySQL

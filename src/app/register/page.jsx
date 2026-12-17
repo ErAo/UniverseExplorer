@@ -2,7 +2,8 @@
 
 import Navigation from '../../components/Navigation';
 import Footer from '../../partials/Footer';
-import { signIn } from 'next-auth/react';
+import { useAuth } from '../providers';
+import { describeError } from '../../lib/api';
 import { useRouter } from 'next/navigation';
 import React, { useState } from 'react';
 import Earth from '../../components/Earth';
@@ -20,6 +21,7 @@ export default function Register() {
 	const [loading, setLoading] = useState(false);
 
 	const router = useRouter();
+	const { signup } = useAuth();
 
 	const messages = {
 		loading: (
@@ -45,39 +47,14 @@ export default function Register() {
 		setLoading(true);
 		const toastLoading = toast.loading(messages.loading, { position: 'bottom-right' });
 		try {
-			const signUpResponse = await fetch('http://localhost:3000/api/auth/signup', {
-				method: 'POST',
-				headers: {
-					'Content-type': 'application/json',
-				},
-				body: JSON.stringify({ first_name, last_name, email, password }),
-			});
-
-			if (signUpResponse.ok) {
-				const res = await signIn('credentials', {
-					email: email,
-					password: password,
-					redirect: false,
-				});
-
-				if (res.ok) {
-					toast.dismiss(toastLoading);
-					toast.success(messages.success, { duration: 4000, position: 'bottom-right' });
-					router.push('/dashboard');
-					router.refresh();
-				}
-			} else {
-				const errorData = await signUpResponse.json();
-				if (errorData.erros) {
-					setError(errorData.errors);
-				} else {
-					throw new Error(errorData.message || 'Error to signup');
-				}
-			}
+			await signup({ first_name, last_name, email, password });
+			toast.dismiss(toastLoading);
+			toast.success(messages.success, { duration: 4000, position: 'bottom-right' });
+			router.push('/dashboard/');
 		} catch (error) {
 			setLoading(false);
 			toast.dismiss(toastLoading);
-			toast.error(messages.error(error.message), { duration: 4000, position: 'bottom-right' });
+			toast.error(messages.error(describeError(error)), { duration: 4000, position: 'bottom-right' });
 			setError(error.message);
 		}
 	};
